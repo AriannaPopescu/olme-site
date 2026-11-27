@@ -1194,13 +1194,6 @@ a.button:hover {
     animation-timeline: view();
     animation-range: entry 30% cover 40%;
   }
-  .closing__picture {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: rise-in linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 80%;
-  }
 }
 
 /* Smooth jumps from the menu, except with "reduce motion". */
@@ -1434,11 +1427,15 @@ a.button:hover {
   .topbar__inner {
     row-gap: 0.25rem;
   }
+  /* The menu on one centred row. */
   .nav ul {
-    gap: 0.25rem 1.1rem;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: clamp(0.7rem, 4vw, 1.4rem);
   }
   .nav a {
-    font-size: 0.95rem;
+    font-size: clamp(0.85rem, 0.7rem + 0.9vw, 0.95rem);
+    white-space: nowrap;
   }
 
   /* Hero: the title wraps by itself, the phone a bit smaller. */
@@ -1541,7 +1538,7 @@ a.button:hover {
   }
   .why__list {
     align-items: stretch;
-    gap: 1.25rem;
+    gap: 2rem;
   }
   .reason {
     display: grid;
