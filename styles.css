@@ -4,6 +4,7 @@
   --surface-muted: #F8F7F2;
   --text: #253C32;
   --text-muted: #5F6C63;
+  --placeholder: #66726A;
   --border-subtle: #E9EAE2;
   --border-strong: #788079;
   --accent: #387457;
@@ -19,6 +20,7 @@
   --on-danger: #FFFFFF;
   --info: #315F7A;
   --info-soft: #EAF2F7;
+  --info-border: #066E94;
   --illustration: #F3C7A5;
   --profile-card: #EAF0E6;
   --data-track: #E9EAE2;
