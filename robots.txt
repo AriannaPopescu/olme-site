@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://ariannapopescu.github.io/olme-site/sitemap.xml
+Sitemap: https://olmepet.com/sitemap.xml
