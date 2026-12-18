@@ -342,7 +342,7 @@ body:has(.hero) .topbar {
     sans-serif;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  animation: band 48s linear infinite;
+  animation: band 64s linear infinite;
 }
 .band__dot {
   color: var(--illustration);
