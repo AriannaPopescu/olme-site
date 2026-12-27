@@ -23,43 +23,42 @@
   --info-border: #066E94;
   --illustration: #F3C7A5;
   --profile-card: #EAF0E6;
+  --profile-label: #FFFFFF;
   --data-track: #E9EAE2;
   --field-border: transparent;
   --shadow: #000000;
   --transparent: transparent;
   --scrim: rgba(0, 0, 0, 0.32);
 }
-/* Landing page of Olme (spec M10b). Colours come from the app tokens (variables above). */
+/*
+ * Landing page of Olme (spec M10b). Colours come from the app tokens (variables above).
+ * Text sizes, widths that hold text and breakpoints are in rem and em: with a larger text in the
+ * browser the page gets the layout of a narrower window instead of cutting words (ADR-0153).
+ */
 
 @font-face {
   font-family: 'Inter';
   font-weight: 400;
   font-display: swap;
-  src: url('fonts/Inter-Regular.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Inter';
-  font-weight: 500;
-  font-display: swap;
-  src: url('fonts/Inter-Medium.ttf') format('truetype');
+  src: url('fonts/Inter-Regular.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Inter';
   font-weight: 600;
   font-display: swap;
-  src: url('fonts/Inter-SemiBold.ttf') format('truetype');
+  src: url('fonts/Inter-SemiBold.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Nunito Sans';
   font-weight: 700;
   font-display: swap;
-  src: url('fonts/NunitoSans-Bold.ttf') format('truetype');
+  src: url('fonts/NunitoSans-Bold.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Nunito Sans';
   font-weight: 800;
   font-display: swap;
-  src: url('fonts/NunitoSans-ExtraBold.ttf') format('truetype');
+  src: url('fonts/NunitoSans-ExtraBold.woff2') format('woff2');
 }
 
 *,
@@ -80,6 +79,7 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.55;
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -110,7 +110,7 @@ img {
 }
 
 .wrap {
-  width: min(1160px, 100% - 2rem);
+  width: min(72.5rem, 100% - 32px);
   margin-inline: auto;
 }
 
@@ -163,6 +163,19 @@ a.button {
   min-height: 62px;
   padding: 1rem 2.15rem;
   font-size: 1.25rem;
+}
+
+/* "Coming soon", where there is nothing to press yet. */
+.soon {
+  display: inline-block;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.soon--large {
+  font-size: 1.25rem;
+}
+.soon--small {
+  font-size: 0.875rem;
 }
 
 .note {
@@ -274,10 +287,24 @@ body:has(.hero) .topbar {
 }
 .hero h1 {
   max-width: 13em;
-  margin: 0 auto 2.5rem;
+  margin: 0 auto 1.25rem;
   font-size: clamp(2.5rem, 1rem + 5vw, 5.625rem);
   line-height: 1.11;
   letter-spacing: -0.01em;
+}
+.hero .lead {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  color: var(--text);
+  text-wrap: balance;
+}
+/* A sentence per line; on phones they follow each other. */
+.hero .lead span {
+  display: block;
+}
+/* While the page scrolls the phone passes over the text, never over what has the focus. */
+.hero__text:focus-within {
+  z-index: 4;
 }
 .hero__phone {
   position: relative;
@@ -306,9 +333,11 @@ body:has(.hero) .topbar {
   width: 100%;
 }
 
+/* As tall as the green above the band in the Figma: the paws keep their place beside the phone. */
 .paws {
   position: absolute;
-  inset: 0;
+  inset: auto 0 var(--band);
+  height: 664px;
   z-index: 1;
   pointer-events: none;
 }
@@ -345,8 +374,39 @@ body:has(.hero) .topbar {
   animation: band 64s linear infinite;
 }
 .band__dot {
-  color: var(--illustration);
-  font-size: 1.25rem;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 50%;
+  background: var(--illustration);
+}
+/* The switch that stops the band: on its right end, never behind the phone. */
+.band__stop {
+  position: absolute;
+  z-index: 4;
+  right: clamp(0px, (100% - var(--phone-width)) / 4 - 22px, 24px);
+  bottom: calc(var(--band) / 2 - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.band__stop svg:nth-of-type(2),
+.band__switch:checked + .band__stop svg:nth-of-type(1) {
+  display: none;
+}
+.band__switch:checked + .band__stop svg:nth-of-type(2) {
+  display: block;
+}
+.band__switch:focus-visible + .band__stop {
+  outline: 3px solid var(--surface);
+  outline-offset: 3px;
+}
+.band__switch:checked ~ .band .band__track {
+  animation-play-state: paused;
 }
 
 /* ---------- Features ---------- */
@@ -357,14 +417,16 @@ body:has(.hero) .topbar {
 }
 .features__grid {
   display: grid;
-  grid-template-columns: 488px 234px 234px;
+  grid-template-columns: 30.5rem 14.625rem 14.625rem;
   grid-template-rows: minmax(188px, auto) minmax(190px, auto);
   gap: 22px 20px;
   justify-content: center;
 }
 .feature {
   position: relative;
+  /* Cuts the phone like "hidden", but lets it follow the scroll of the page. */
   overflow: hidden;
+  overflow: clip;
   padding: 1.75rem 1rem 1.6rem 1.95rem;
   border-radius: 18px;
   background: var(--surface);
@@ -387,10 +449,18 @@ body:has(.hero) .topbar {
   display: block;
   color: var(--illustration);
 }
+/* Text and phone side by side: the text column is never narrower than its longest word. */
 .feature--1 {
   grid-row: span 2;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) min(47%, 210px);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 0.75rem;
   background: var(--accent);
   color: var(--on-accent);
+}
+.feature--1 > * {
+  grid-column: 1;
 }
 .feature--1 h3 {
   margin-top: 0.4rem;
@@ -409,11 +479,12 @@ body:has(.hero) .topbar {
 .feature--4 {
   background: color-mix(in srgb, var(--illustration) 35%, var(--surface));
 }
-.feature__phone {
-  position: absolute;
-  left: 53%;
-  top: 133px;
-  width: 210px;
+/* No height of its own: the text decides how tall the card is, and the card cuts the phone. */
+.feature--1 > .feature__phone {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  height: 0;
+  margin-top: 105px;
   transform: rotate(-4deg);
 }
 .feature__phone .phone {
@@ -432,9 +503,8 @@ body:has(.hero) .topbar {
   display: grid;
   grid-template-columns: 610px 1fr;
   align-items: center;
-  max-width: 1200px;
   min-height: 432px;
-  margin: 5.6rem auto 0;
+  margin-top: 5.6rem;
   border-radius: 40px;
   background: var(--accent-soft);
 }
@@ -468,14 +538,15 @@ body:has(.hero) .topbar {
   line-height: 1.35;
 }
 
+/* One picture with a text alternative (role="img"): its measures do not follow the text size. */
 .mini-card {
   position: absolute;
-  padding: 1.1rem 1.25rem;
+  padding: 17.6px 20px;
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   box-shadow: 0 12px 28px color-mix(in srgb, var(--text) 10%, transparent);
-  font-size: 0.8rem;
+  font-size: 12.8px;
   color: var(--text-muted);
 }
 .mini-card p {
@@ -501,12 +572,12 @@ body:has(.hero) .topbar {
   width: 288px;
 }
 .mini-card__title {
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 .mini-card__value {
   color: var(--text);
   font:
-    700 1.7rem/1.15 'Nunito Sans',
+    700 27.2px/1.15 'Nunito Sans',
     system-ui,
     sans-serif;
 }
@@ -516,22 +587,22 @@ body:has(.hero) .topbar {
   font-size: 0.6em;
 }
 .mini-card__note {
-  font-size: 0.7rem;
+  font-size: 11.2px;
 }
 .mini-chart {
   position: relative;
-  margin: 0.9rem 0 0.3rem 1rem;
+  margin: 14.4px 0 4.8px 16px;
 }
 .mini-axis {
   position: absolute;
-  left: -1rem;
-  font-size: 0.55rem;
+  left: -16px;
+  font-size: 8.8px;
 }
 .mini-axis--top {
-  top: -0.3rem;
+  top: -4.8px;
 }
 .mini-axis--bottom {
-  bottom: -0.2rem;
+  bottom: -3.2px;
 }
 .mini-line {
   display: block;
@@ -557,14 +628,14 @@ body:has(.hero) .topbar {
 .mini-range {
   display: flex;
   justify-content: space-between;
-  margin-left: 1rem !important;
-  font-size: 0.55rem;
+  margin-left: 16px !important;
+  font-size: 8.8px;
 }
 .mini-bars {
   display: block;
   width: 100%;
   height: auto;
-  margin-top: 1rem;
+  margin-top: 16px;
 }
 .mini-bars rect {
   fill: var(--illustration);
@@ -572,20 +643,20 @@ body:has(.hero) .topbar {
 .mini-days {
   display: flex;
   justify-content: space-around;
-  margin-top: 0.35rem !important;
-  font-size: 0.6rem;
+  margin-top: 5.6px !important;
+  font-size: 9.6px;
 }
 .mini-card ul {
   list-style: none;
-  margin: 0.5rem 0 0;
+  margin: 8px 0 0;
   padding: 0;
 }
 .agenda-row {
   display: grid;
   grid-template-columns: 22px 44px 1fr;
-  gap: 0.55rem;
+  gap: 8.8px;
   align-items: center;
-  padding: 0.5rem 0;
+  padding: 8px 0;
   border-top: 1px solid var(--border-subtle);
 }
 .agenda-row__check {
@@ -610,25 +681,25 @@ body:has(.hero) .topbar {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
-  font-size: 0.65rem;
+  font-size: 10.4px;
 }
 .agenda-row__date {
   align-items: center;
-  padding: 0.25rem 0;
+  padding: 4px 0;
   border-radius: 10px;
   background: var(--accent-soft);
 }
 .agenda-row__date b {
   color: var(--text);
   font:
-    700 0.95rem/1.1 'Nunito Sans',
+    700 15.2px/1.1 'Nunito Sans',
     system-ui,
     sans-serif;
 }
 .agenda-row__text b {
   color: var(--text);
   font-weight: 400;
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 
 /* ---------- Why ---------- */
@@ -669,7 +740,7 @@ body:has(.hero) .topbar {
   white-space: nowrap;
 }
 .reason p {
-  margin: 0;
+  margin: 0 auto;
   max-width: 15.75rem;
   color: var(--text-muted);
   font-size: 1.25rem;
@@ -848,7 +919,7 @@ body:has(.hero) .topbar {
 
 .waitlist__card {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem 3rem;
   align-items: start;
   padding: clamp(2rem, 1.5rem + 3vw, 3.5rem);
@@ -871,6 +942,7 @@ body:has(.hero) .topbar {
   font-weight: 600;
 }
 .waitlist__input {
+  width: 100%;
   min-height: 52px;
   padding: 0.75rem 1rem;
   border: 1px solid var(--border-strong);
@@ -911,10 +983,9 @@ body:has(.hero) .topbar {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  max-width: 1200px;
   min-height: 432px;
-  margin: 0 auto;
   overflow: hidden;
+  overflow: clip;
   border-radius: 40px;
   background: var(--accent-soft);
 }
@@ -935,12 +1006,26 @@ body:has(.hero) .topbar {
   font-size: 1.25rem;
   line-height: 1.35;
 }
+/* In the Figma: a box of 802 × 800, the shape and, a little lower on its right, the photo. */
 .closing__photo {
   position: absolute;
   left: 43.4%;
   top: -16.6%;
   width: 66.8%;
-  height: auto;
+  aspect-ratio: 802 / 800;
+}
+.closing__photo img {
+  position: absolute;
+  width: 77.6%;
+  rotate: 109.42deg;
+}
+.closing__shape {
+  left: 9.85%;
+  top: 11.25%;
+}
+.closing__picture {
+  left: 12.6%;
+  top: 12.6%;
 }
 
 /* ---------- Footer ---------- */
@@ -1031,15 +1116,20 @@ body:has(.hero) .topbar {
     scale: 1 0;
   }
 }
-@keyframes float {
-  50% {
-    translate: 0 -10px;
+@keyframes drift {
+  from {
+    translate: 0 14px;
+  }
+  to {
+    translate: 0 -14px;
   }
 }
-@keyframes breathe {
-  50% {
-    scale: 1.04;
-    rotate: 2deg;
+@keyframes swell {
+  from {
+    scale: 0.96;
+  }
+  to {
+    scale: 1.06;
   }
 }
 @keyframes fade-in {
@@ -1049,11 +1139,13 @@ body:has(.hero) .topbar {
   }
 }
 
-/* On load: the title, the button and the phone rise in; the paw prints appear one step at a time. */
+/* On load: the title, the text and the phone rise in; the paw prints appear one step at a time. */
 .hero h1 {
   animation: rise-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.hero .button {
+.hero .lead,
+.hero .button,
+.hero .soon {
   animation: rise-in 0.9s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .hero__phone {
@@ -1131,26 +1223,26 @@ a.button:hover {
   rotate: -6deg;
 }
 
-/* Always on: the band, the floating Health phone, the closing shape. */
-.feature__phone .phone {
-  animation: float 6s ease-in-out infinite;
-}
-.closing__breathe {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: breathe 9s ease-in-out infinite;
-}
+/* Only the band moves by itself, and its switch stops it (WCAG 2.2.2). */
 .faq__item[open] p {
   animation: fade-in 0.3s ease-out;
 }
 
 /* Linked to scrolling where the browser supports it; elsewhere everything simply stays put. */
 @supports (animation-timeline: view()) {
-  /* The phone's own view timeline: about 23% of "cover" is where it sits when the page opens. */
+  /* From the first pixel of scroll: when the page opens the phone is at rest, below the button. */
   .hero__phone .phone {
     animation: phone-up linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 600px;
+  }
+  .feature__phone .phone {
+    animation: drift linear both;
     animation-timeline: view();
-    animation-range: cover 25% cover 65%;
+  }
+  .closing__shape {
+    animation: swell linear both;
+    animation-timeline: view();
   }
   .reveal,
   .section-title,
@@ -1213,6 +1305,10 @@ a.button:hover {
     animation: none !important;
     transition: none !important;
   }
+  .band__switch,
+  .band__stop {
+    display: none;
+  }
 }
 
 /* ---------- Legal pages and 404 ---------- */
@@ -1249,7 +1345,7 @@ a.button:hover {
 
 /* ---------- Narrow screens ---------- */
 
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .features__grid {
     grid-template-columns: 1.6fr 1fr 1fr;
     grid-template-rows: auto auto;
@@ -1262,8 +1358,9 @@ a.button:hover {
   }
   .routine__cards {
     order: 2;
+    width: min(100%, 610px);
     min-height: 520px;
-    margin-top: 2rem;
+    margin: 2rem auto 0;
   }
   .routine__text {
     padding: 0;
@@ -1283,7 +1380,30 @@ a.button:hover {
   }
 }
 
-@media (max-width: 900px) {
+/* The menu on a row of its own before it stops fitting beside the logo. */
+@media (max-width: 60em) {
+  .topbar__inner {
+    row-gap: 0.25rem;
+  }
+  .topbar__actions {
+    margin-left: auto;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+  .nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+  }
+  .nav a {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 56.25em) {
   .hero {
     --phone-width: 260px;
     --stage: 300px;
@@ -1302,7 +1422,7 @@ a.button:hover {
     padding-top: calc(265px + 3rem);
   }
   .features__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
   }
   .feature--1 {
@@ -1319,7 +1439,7 @@ a.button:hover {
   }
   .closing__card,
   .waitlist__card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .closing__text {
     padding: 2.5rem 1.75rem 0;
@@ -1333,24 +1453,13 @@ a.button:hover {
   }
 }
 
-@media (max-width: 640px) {
-  .nav {
-    order: 3;
-    width: 100%;
-    margin: 0;
-  }
-  .nav ul {
-    gap: 0.5rem 1rem;
-    flex-wrap: wrap;
-  }
+@media (max-width: 40em) {
   .nav a,
   .lang {
     font-size: 1rem;
   }
-  .topbar__actions {
-    margin-left: auto;
-  }
-  .topbar__actions .button {
+  .topbar__actions .button,
+  .topbar__actions .soon {
     display: none;
   }
   body:has(.hero) .topbar {
@@ -1371,14 +1480,6 @@ a.button:hover {
   .feature--1,
   .feature--2 {
     grid-column: auto;
-  }
-  .feature__phone {
-    left: auto;
-    right: -10px;
-    width: 46%;
-  }
-  .feature--1 p {
-    max-width: 52%;
   }
   .routine__panel {
     padding: 2rem 1.25rem;
@@ -1413,7 +1514,7 @@ a.button:hover {
 
 /* ---------- Phones: tighter and lighter (2026-11-27) ---------- */
 
-@media (max-width: 640px) {
+@media (max-width: 40em) {
   section {
     padding: 2.25rem 0;
   }
@@ -1422,22 +1523,15 @@ a.button:hover {
     font-size: clamp(1.7rem, 1.1rem + 3vw, 2rem);
   }
 
-  /* Top bar: menu on one compact row under the logo. */
+  /* Top bar: the menu compact, on one row unless the text is enlarged. */
   body:has(.hero) .topbar {
     padding-bottom: 0.5rem;
   }
-  .topbar__inner {
-    row-gap: 0.25rem;
-  }
-  /* The menu on one centred row. */
   .nav ul {
-    justify-content: center;
-    flex-wrap: nowrap;
-    gap: clamp(0.7rem, 4vw, 1.4rem);
+    column-gap: clamp(0.7rem, 4vw, 1.4rem);
   }
   .nav a {
     font-size: clamp(0.85rem, 0.7rem + 0.9vw, 0.95rem);
-    white-space: nowrap;
   }
 
   /* Hero: the title wraps by itself, the phone a bit smaller. */
@@ -1449,6 +1543,9 @@ a.button:hover {
   }
   .hero h1 br {
     display: none;
+  }
+  .hero .lead span {
+    display: inline;
   }
   .hero h1 {
     max-width: 11em;
@@ -1463,16 +1560,13 @@ a.button:hover {
     padding-right: 1.4rem;
     font-size: 1.6rem;
   }
-  .band__dot {
-    font-size: 0.9rem;
-  }
   .features {
     padding-top: calc(260px + 2rem);
   }
 
   /* Feature cards: smaller type, the two small ones side by side. */
   .features__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
   }
   .feature--1,
@@ -1496,12 +1590,8 @@ a.button:hover {
   .feature--1 {
     min-height: 330px;
   }
-  .feature--1 p {
-    max-width: 55%;
-  }
-  .feature__phone {
-    top: 110px;
-    width: 44%;
+  .feature--1 > .feature__phone {
+    margin: 90px -10px 0 0;
   }
 
   /* Routine: less room around, the cards slightly tilted as on a desk. */
@@ -1534,7 +1624,7 @@ a.button:hover {
     transform: rotate(-1deg);
   }
 
-  /* Why Olme: icon on the left, text on the right. */
+  /* Why Olme: icon on the left, text on the right, or below when it is enlarged. */
   .why {
     padding-top: 2.5rem;
   }
@@ -1543,15 +1633,17 @@ a.button:hover {
     gap: 2rem;
   }
   .reason {
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    column-gap: 1rem;
-    align-items: center;
+    flex-flow: row wrap;
+    gap: 0.5rem 1rem;
     max-width: none;
     text-align: left;
   }
+  .reason__text {
+    flex: 1 1 11rem;
+    min-width: 0;
+  }
   .reason__icon {
-    grid-row: span 2;
+    flex: none;
     width: 64px;
     height: 64px;
     margin: 0;
@@ -1567,6 +1659,7 @@ a.button:hover {
   }
   .reason p {
     max-width: none;
+    margin: 0;
     font-size: 1rem;
   }
 
@@ -1599,10 +1692,50 @@ a.button:hover {
   }
 }
 
-/* The narrowest phones: the two small feature cards one under the other. */
-@media (max-width: 380px) {
+/*
+ * The narrowest phones, or enlarged text on the others: one column, less room at the sides, and
+ * titles no larger than what keeps their longest word on one line.
+ */
+@media (max-width: 23.75em) {
+  .hero h1 {
+    font-size: min(clamp(2rem, 1.2rem + 5vw, 2.6rem), 15vw);
+  }
+  .section-title,
+  .routine__text h2,
+  .waitlist__text h2,
+  .closing__text h2 {
+    font-size: min(clamp(1.7rem, 1.1rem + 3vw, 2rem), 11.5vw);
+  }
+  .routine__eyebrow,
+  .feature h3,
+  .reason h3 {
+    font-size: min(1.35rem, 11vw);
+  }
+  .feature--1 h3 {
+    font-size: min(2rem, 15vw);
+  }
+  .legal h1,
+  .not-found h1 {
+    font-size: min(2rem, 12vw);
+  }
+  .not-found h2,
+  .legal h2,
+  .site-note h2 {
+    font-size: min(1.4rem, 9vw);
+  }
+  .feature {
+    padding-inline: 20px 16px;
+  }
+  .waitlist__card,
+  .site-note {
+    padding: 1.75rem 20px;
+  }
+  .routine__panel,
+  .closing__text {
+    padding-inline: 20px;
+  }
   .features__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .feature--1,
   .feature--2 {
